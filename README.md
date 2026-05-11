@@ -50,3 +50,19 @@ Run tests:
 ```bash
 python -m unittest discover -s tests
 ```
+
+## S2.5: Agent Harness
+
+Run the agent harness with deterministic planning:
+
+```bash
+python agent_harness.py --no-llm --dry-run "ช่วยจดลาเต้น้ำผึ้งเย็น 5 แก้ว แก้วละ 65"
+```
+
+Run with Gemini planning when `GEMINI_API_KEY` is configured:
+
+```bash
+python agent_harness.py --dry-run "บันทึกชาไทย 3 แก้ว ราคา 55"
+```
+
+Every run appends a trace record to `agent_trace.log` with `user_input`, `plan`, and `result`.
