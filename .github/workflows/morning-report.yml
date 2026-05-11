@@ -1,6 +1,7 @@
 name: Morning Sales Report
 
 on:
+  pull_request:
   schedule:
     # 07:00 Bangkok time is 00:00 UTC.
     - cron: "0 0 * * *"
@@ -44,6 +45,7 @@ jobs:
         run: python -m unittest discover -s tests
 
       - name: Send report
+        if: github.event_name != 'pull_request'
         run: |
           args=()
           if [ -n "$REPORT_DATE" ]; then
