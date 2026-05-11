@@ -1,0 +1,57 @@
+name: Morning Sales Report
+
+on:
+  pull_request:
+  schedule:
+    # 07:00 Bangkok time is 00:00 UTC.
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+    inputs:
+      report_date:
+        description: "Report date in YYYY-MM-DD. Leave empty for yesterday Bangkok time."
+        required: false
+        type: string
+      dry_run:
+        description: "Print report without sending Telegram."
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  morning-report:
+    runs-on: ubuntu-latest
+    env:
+      GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
+      GOOGLE_SHEET_WORKSHEET: ${{ secrets.GOOGLE_SHEET_WORKSHEET || 'Sales' }}
+      GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      REPORT_DATE: ${{ github.event.inputs.report_date || '' }}
+      DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests
+
+      - name: Send report
+        if: github.event_name != 'pull_request'
+        run: |
+          args=()
+          if [ -n "$REPORT_DATE" ]; then
+            args+=(--date "$REPORT_DATE")
+          fi
+          if [ "$DRY_RUN" = "true" ]; then
+            args+=(--dry-run)
+          fi
+          python morning_report.py "${args[@]}"

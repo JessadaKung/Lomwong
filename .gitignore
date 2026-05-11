@@ -150,6 +150,12 @@ activemq-data/
 # Environments
 .env
 .envrc
+milklab_lab_s2_s2_5_summary.md
+milklab_s2_summary_concept.md
+service-account.json
+service_account.json
+*-service-account.json
+credentials.json
 .venv
 env/
 venv/
